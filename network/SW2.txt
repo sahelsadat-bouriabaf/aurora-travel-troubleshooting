@@ -1,0 +1,47 @@
+! =====================================================
+! SW2 – Cisco 2960 (baseline, working configuration)
+! Fa0/1 PC-B (VLAN 10), Fa0/2 PC-C (VLAN 20)
+! Fa0/23-24 -> SW1 (LACP Port-channel1)
+! =====================================================
+enable
+configure terminal
+hostname SW2
+no ip domain-lookup
+vlan 10
+ name SALES
+vlan 20
+ name ACCOUNTING
+exit
+!
+interface fa0/1
+ description PC-B
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+interface fa0/2
+ description PC-C
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+!
+interface range fa0/23 - 24
+ description Link to SW1
+ switchport mode trunk
+ channel-group 1 mode passive
+interface port-channel 1
+ description EtherChannel to SW1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+!
+interface range fa0/3 - 22 , g0/1 - 2
+ shutdown
+end
+copy running-config startup-config
